@@ -30,7 +30,7 @@ The characters, their voices and Mario 64's textures are in this repository. The
 1. `git submodule update --init --recursive`, and the standard library in `lib/std` as in Hakkun-Example.
 2. The characters' models are in `characters/local/<character>/<outfits>/`, their `character.ini` and voices in `characters/romfs/Characters`.
    `cmake -DBUNDLE_MODELS=OFF` makes a build without both. `tools/voices.py` makes a voice mod small enough for a character's folder (needs the game's files in `../romfs`).
-3. For Mario 64: make his model with `libsm64/import-mario-geo.py`, from the ROM. Only to change the rest: his materials (`libsm64/switch/material/mkmat2.py`) and
+3. For Mario 64: get his model with `python3 import-mario-geo.py` in `libsm64` (downloads it from the SM64 decompilation). Only to change the rest: his materials (`libsm64/switch/material/mkmat2.py`) and
    his power meter (`libsm64/switch/material/mkhud.py`, from the game's files) are generated, and so are his
    colours: `pip install pillow texture2ddecoder`, then `python3 tools/mario64_colors.py` (the list is in `src/mario64_colors.h`;
    after changing it, run `mkmat2.py` again too).
