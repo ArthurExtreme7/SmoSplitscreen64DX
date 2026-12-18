@@ -1,0 +1,11 @@
+// two players: each of them gets a moon, one after the other, then player 2 gets one in the air
+if (tStageNo == 1) {
+    static const float* at;
+    if (tStage == 200 && (at = tFind(tShines, tShineNum, 0))) tPlace(1, at, 0, 20, 0);
+    if (tStage == 620 && (at = tFind(tShines, tShineNum, 0))) tPlace(0, at, 0, 20, 0);
+    if (tStage == 1040 && (at = tFind(tShines, tShineNum, 1))) tPlace(1, at, 0, 20, 0);
+    if (tStage >= 200 && tStage % 20 == 0 && sP2InPlay) {
+        const char* anim = field<const char*>(field<void*>(sP2.actor, off::cAnimator), off::cAnimatorName);
+        log("2p: TEST f%d: pose wait %d frames %d, animation %s, split %d\n", tStage, sMoonPoses[1].wait, sMoonPoses[1].frames, anim ? anim : "?", sSplit);
+    }
+}

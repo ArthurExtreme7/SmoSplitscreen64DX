@@ -1,0 +1,11 @@
+// player 2 alone starts a conversation (A) with somebody in New Donk City, player 1 is far away
+if (tStageNo == 1 && tStage == 100) tGoTo("", "CityWorldHomeStage", 2);
+static const float cMan[3] = { 3550, 0, 6750 }, cFar[3] = { 1050, 0, 1400 };
+if (tStageNo == 2 && tStage == 200) { PlayerContext context(0); tPlace(0, cFar, 300, 50, 300); }
+if (tStageNo == 2 && (tStage == 200 || tStage == 320 || tStage == 440 || tStage == 560) && !smoIsActiveDemo(sP1.actor)) {
+    static const float cAround[4][2] = { { -230, 0 }, { 0, 230 }, { -1000, 620 }, { -1000, 280 } };
+    PlayerContext context(1); const float* at = cAround[(tStage - 200) / 120]; tPlace(1, cMan, at[0], 50, at[1]);
+}
+if (tStageNo == 2 && tStage % 30 == 0)
+    log("2p: TEST f%d speakers %p %p, icon %p text %p, split %d demo %d\n", tStage, sP1Npc ? sP1Npc->speaker : nullptr, sP2Npc.speaker,
+        sP2Ctrls[0].current, sP2Ctrls[1].current, sSplit, smoIsActiveDemo(sP1.actor));

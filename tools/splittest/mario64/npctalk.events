@@ -1,0 +1,11 @@
+// each player at a character of their own in New Donk City: both, swapped, both at one, player 2 alone, who talks (A)
+if (tStageNo == 1 && tStage == 100) tGoTo("", "CityWorldHomeStage", 2);
+static const float cMen[3][3] = { { -2050, 0, 4700 }, { -3300, 0, 4712 }, { 1050, 0, 1400 } };
+static const int cAt[5][2] = { { 0, 1 }, { 1, 0 }, { 0, 0 }, { 2, 0 }, { 2, 1 } };
+if (tStageNo == 2 && tStage >= 200 && tStage < 1400 && tStage % 240 == 200)
+    for (int i = 0; i < 2; i++) { PlayerContext context(i); tPlace(i, cMen[cAt[tStage / 240][i]], i ? 200 : -200, 50, 250); }
+if (tStageNo == 2 && tStage == 900) gSettings.camera = cCameraHorizontal;
+if (tStageNo == 2 && tStage % 30 == 0)
+    log("2p: TEST f%d speakers %p %p, shown %p %p / %p %p, split %d\n", tStage, sP1Npc ? sP1Npc->speaker : nullptr, sP2Npc.speaker,
+        sNpcDirector ? field<NpcBalloons*>(sNpcDirector, off::cNpcBalloons)->icon->current : nullptr,
+        sNpcDirector ? field<NpcBalloons*>(sNpcDirector, off::cNpcBalloons)->message->current : nullptr, sP2Ctrls[0].current, sP2Ctrls[1].current, sSplit);

@@ -1,0 +1,30 @@
+// PIPES: each player goes into a pipe to an 8-bit wall and back through it. Then player 2 is 2D at a hidden wall, and player 1 teleports to them.
+// Else: player 2 in a Lava Bubble's cannon
+if (tStageNo == 1 && tStage == 100) { gSettings.character[0] = P1; gSettings.character[1] = P2; }
+#ifdef PIPES
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "SandWorldHomeStage", -1);
+#define T2D(i) smoIs2D(static_cast<u8*>(playerOf(i)) + off::cDimension)
+if (tStageNo == 2) {
+    const float a[3] = { -6750, 60, -15400 }, away[3] = { -6750, 60, -16300 }, b[3] = { -7851, 2400, -14580 };
+    for (int i = 0; i < 2; i++) {
+        const int from = i ? 180 : 700;
+        PlayerContext c(i);
+        if (tStage == from) { tPlace(i, a, 0, 0, 0); PlayerContext d(1 - i); tPlace(1 - i, away, 0, 0, 0); }
+        if (tStage == from + 50) { tSteer[i][0] = 1; tSteer[i][1] = -6750; tSteer[i][2] = -15100; }
+        if (tStage == from + 140) tSteer[i][0] = 0;
+    }
+    if (tStage == 1330) { PlayerContext c(1); tPlace(1, b, 0, 0, 0); smoAllow2D(field<void*>(sP2.actor, off::cDimensionKeeper)); }
+    if (tStage == 1360) { tSteer[1][0] = 1; tSteer[1][0] = 0; }
+    if (tStage == 1330) { const float seen[3] = { -7300, 2000, -14000 }; PlayerContext c(0); tPlace(0, seen, 0, 0, 0); }
+    if (tStage % 20 == 0 && tStage >= 180) for (int i = 0; i < 2; i++) { const float* t = smoGetTrans(playerOf(i)); log("2p: TEST f%d player %d at %.0f %.0f %.0f 2D %d bound %d\n", tStage, i + 1, t[0], t[1], t[2], T2D(i), !!field<void*>(field<void*>(playerOf(i), off::cBindKeeper), off::cBindSensor)); }
+}
+#else
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "LavaWorldHomeStage", 2);
+if (tStageNo == 2) {
+    void* his = spawn::hackedActor(1);
+    if (tStage == 200) { PlayerContext c(1); spawn::start(1, spawn::kindOf("Bubble")); }
+    static int since;
+    if (his && ++since == 60) { const float at[3] = { -250, 1250, -2650 }; smoSetTrans(his, at); smoSetVelocityZero(his); smoResetPosition(his); log("2p: TEST f%d over the cannon\n", tStage); }
+    if (tStage % 30 == 0 && his) { const float* t = smoGetTrans(his); log("2p: TEST f%d bubble at %.0f %.0f %.0f\n", tStage, t[0], t[1], t[2]); }
+}
+#endif

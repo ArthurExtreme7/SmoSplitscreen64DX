@@ -1,0 +1,13 @@
+static int tNext, tTalks; static bool tWasOut = true;
+if (tStageNo == 1 && tStage == 100) tGoTo("", "PeachWorldHomeStage", -1);
+if (tStageNo == 2 && tStage >= 100) {
+    bool out = mario64::isOut(0);
+    if (out != tWasOut) { log("2p: TEST f%d %s, talker %d\n", tStage, out ? "BACK" : "TALKS", tNext - 1); if (!out) tTalks++; tWasOut = out; }
+    if (out && !tTalks && tStage % 45 == 0 && tNext < tTalkerNum) {
+        while (tNext < tTalkerNum && tIsDead(tTalkers[tNext])) tNext++;
+        if (tNext < tTalkerNum) { void* to = tTalkers[tNext++]; float f[3]; frontOf(to, f); tPlace(0, smoGetTrans(to), f[0] * 130, 5, f[2] * 130); }
+    }
+    if (tStage == 1500) tGoTo("", "PeachWorldShopStage", -1);
+}
+if (tStageNo == 3 && tStage == 100 && tCloset) { float f[3]; frontOf(tCloset, f); tPlace(0, smoGetTrans(tCloset), f[0] * 110, 5, f[2] * 110); }
+if (tStageNo == 3 && tStage % 60 == 0) log("2p: TEST f%d out %d y %.0f\n", tStage, mario64::isOut(0), smoGetTrans(sP1.actor)[1]);

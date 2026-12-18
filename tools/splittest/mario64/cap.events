@@ -1,0 +1,20 @@
+extern void tDamage(void*, int) asm("_ZN18PlayerDamageKeeper6damageEi");
+#define HURT(p) tDamage(field<void*>(playerOf(p), 408), 60)
+static float tHome[3];
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "CapWorldHomeStage", -1);
+if (tStageNo == 2) {
+    if (tStage == 100) { memcpy(tHome, smoGetTrans(sP1.actor), 12);
+        for (int i = 0; i < tShineNum; i++) { const float* t = smoGetTrans(tShines[i]); log("2p: TEST shine %d dead %d at %.0f %.0f %.0f\n", i, tIsDead(tShines[i]), t[0], t[1], t[2]); }
+        for (int i = 0; i < tCoinNum; i += 4) { const float* t = smoGetTrans(tCoins[i]); if (!tIsDead(tCoins[i])) log("2p: TEST coin %d at %.0f %.0f %.0f\n", i, t[0], t[1], t[2]); } 
+        for (int i = 0; i < tEnemyNum; i++) { const float* t = smoGetTrans(tEnemies[i]); log("2p: TEST enemy %d dead %d at %.0f %.0f %.0f\n", i, tIsDead(tEnemies[i]), t[0], t[1], t[2]); } }
+    if (tStage == 500) HURT(0);
+    if (tStage == 600) if (const float* at = tFind(tCoins, tCoinNum, 0)) tPlace(0, at, 0, 10, 0);
+    if (tStage == 660) if (const float* at = tFind(tCoins, tCoinNum, 0)) tPlace(0, at, 0, 10, 0);
+    if (TWO && tStage == 620) HURT(1);
+    if (TWO && tStage == 720) if (const float* at = tFind(tCoins, tCoinNum, 0)) tPlace(1, at, 0, 10, 0);
+    if (tStage == 940) if (const float* at = tFind(tEnemies, tEnemyNum, 0)) tPlace(0, at, 0, 20, -350);
+    if (tStage == 1340) tPlace(0, smoGetTrans(tShines[11]), 0, 0, 0);
+    if (TWO && tStage == 1440) tPlace(1, smoGetTrans(tShines[1]), 0, 0, 0);
+    if (!TWO && tStage == 1440) tPlace(0, smoGetTrans(tShines[1]), 0, 0, 0);
+    if (tStage >= 1900 && tStage % 150 == 100 && tStage <= 2650) HURT(TWO);
+}

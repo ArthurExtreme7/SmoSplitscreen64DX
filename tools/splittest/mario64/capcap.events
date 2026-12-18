@@ -1,0 +1,13 @@
+// both capture a frog: each with his own cap on it
+extern bool tIsHack(const void*) asm("_ZN2rs12isPlayerHackEPKN2al9LiveActorE");
+static float tFrog[2][3];
+if (tStageNo == 1 && tStage == 150) { wardrobe::setWorn(0, 1, 1, "Mari403"); tGoTo("start", "CapWorldHomeStage", -1); }
+if (tStageNo == 2) {
+    for (int i = 0; i < 2; i++) if (tStage == 200 + i * 20 || ((tStage == 400 + i * 20 || tStage == 600 + i * 20) && !tIsHack(playerOf(i)))) {
+        PlayerContext context(i);
+        if (const float* at = tFind(tEnemies, tEnemyNum, i)) { memcpy(tFrog[i], at, 12); tPlace(i, at, 0, 20, -300); }
+    }
+    if (tStage >= 200 && tStage % 60 == 0) for (int i = 0; i < 2; i++) { PlayerContext context(i);
+        void* c = cap(playerOf(i)); const float* t = smoGetTrans(field<void*>(c, 0x108));
+        log("2p: TEST f%d player %d captured %d, cap model %s at %.0f %.0f %.0f\n", tStage, i + 1, tIsHack(playerOf(i)), field<const char*>(field<void*>(field<void*>(c, 0x108), 0x88), 8), t[0], t[1], t[2]); }
+}

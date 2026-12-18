@@ -1,0 +1,12 @@
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "CapWorldHomeStage", -1);
+if (tStageNo == 2) {
+    if (tStage == 390 || tStage == 1090) {
+        int by = tStage == 1090; float f[3]; frontOf(playerOf(by), f); const float* at = smoGetTrans(playerOf(by));
+        PlayerContext context(1 - by); tPlace(1 - by, at, f[0] * 90, 5, f[2] * 90);
+    }
+    if (tStage >= 400 && tStage <= 1520 && tStage % 45 == 0) for (int i = 0; i < 2; i++) {
+        void* p = playerOf(i); float f[3]; frontOf(p, f); void* m = field<void*>(field<void*>(p, off::cModelChanger), off::cModelChangerModel);
+        const float *q = smoGetQuat(p), *n = smoGetQuat(m);
+        log("2p: TEST f%d player %d carrier %d front yaw %.2f, quat yaw %.2f, model %.2f, anim %s\n", tStage, i + 1, sCarrier + 1, yawOf(f), 2 * atan2f(q[1], q[3]), 2 * atan2f(n[1], n[3]), field<const char*>(field<void*>(p, off::cAnimator), off::cAnimatorName));
+    }
+}

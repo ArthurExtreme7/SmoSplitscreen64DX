@@ -1,0 +1,29 @@
+// Bowser's hat falls beside HAT_WHO: he wears it; he punches with Y and X, at the air and then at Bowser
+#ifndef HAT_WHO
+#define HAT_WHO 1
+#endif
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "CloudWorldHomeStage", 1);
+if (tStageNo == 2 && tHat) {
+    void* worn = field<void*>(tHat, 0x110); static int last; static float home[3];
+    void* user = field<void*>(worn, 0x138);
+    const int who = !user ? 0 : user == field<void*>(sP2.actor, 0x200) ? 2 : user == field<void*>(sP1.actor, 0x200) ? 1 : 9;
+    int n = 0; for (ptr k = 0x1c6d600; k <= 0x1c6d680; k += 8) if (smoIsNerve(worn, nerve(k))) n = k & 0xfff;
+    const float *h = smoGetTrans(worn), *a = smoGetTrans(playerOf(0)), *b = smoGetTrans(playerOf(1));
+    auto bound = [](int i) { return !!field<void*>(field<void*>(playerOf(i), off::cBindKeeper), off::cBindSensor); };
+    auto out = [](int i) { return !smoIsNerve(cap(playerOf(i)), nerve(0)) && !tIsDead(cap(playerOf(i))); };
+    static int lw, lb; const int bb = bound(0) | bound(1) << 1;
+    if (n != last || who != lw || bb != lb || tStage % 60 == 0) log("2p: TEST f%d hat: worn by %d nerve %x at %.0f %.0f %.0f hidden %d, 1 at %.0f %.0f %.0f, 2 at %.0f %.0f %.0f, bound %d demo %d hit %d\n", tStage, who, n, h[0], h[1], h[2], smoIsHideModel(worn), a[0], a[1], a[2], b[0], b[1], b[2], bb, isDemo(), field<bool>(worn, 0x11a));
+    last = n; lw = who; lb = bb;
+    if (tStage == 200) { memcpy(home, a, 12); PlayerContext c(HAT_WHO); tPlace(HAT_WHO, home, 500, 60, 0); }
+    if (tStage == 260) { float at[3] = { b[0], b[1] + 40, b[2] + 60 }; if (!HAT_WHO) memcpy(at, a, 12), at[1] += 40, at[2] += 60;
+        (*reinterpret_cast<void (***)(void*)>(tHat))[0x18 / 8](tHat); smoSetTrans(tHat, at); smoResetPosition(tHat); smoShowModel(tHat); smoSetNerve(tHat, nerve(0x1c6c8f8)); log("2p: TEST hat falls\n"); }
+    if (tStage == 900 && tBowser) { const float* k = smoGetTrans(tBowser); PlayerContext c(HAT_WHO); smoSetNerve(tBowser, nerve(0x1c71260)); tPlace(HAT_WHO, k, 0, 40, 350); log("2p: TEST at Bowser %.0f %.0f %.0f dead %d\n", k[0], k[1], k[2], tIsDead(tBowser)); }
+    // then the last punch of a round, which throws Bowser
+    if (tStage == 1300 && tBowser) { const float* k = smoGetTrans(tBowser); PlayerContext c(HAT_WHO); smoSetNerve(tBowser, nerve(0x1c71260)); tPlace(HAT_WHO, k, 0, 40, 350); field<int>(worn, 0x124) = 1; log("2p: TEST finish\n"); }
+    if (tBowser) {
+        int m = 0; for (ptr k = 0x1c71250; k <= 0x1c712a8; k += 8) if (smoIsNerve(tBowser, nerve(k))) m = k & 0xfff;
+        static int lm; if (m != lm) log("2p: TEST f%d Bowser nerve %x\n", tStage, lm = m);
+        const bool isNear = (tStage > 900 && tStage < 930) || (tStage > 1300 && tStage < 1330);
+        const float* k = smoGetTrans(tBowser); tSteer[HAT_WHO][0] = isNear; tSteer[HAT_WHO][1] = k[0]; tSteer[HAT_WHO][2] = k[2];
+    }
+}

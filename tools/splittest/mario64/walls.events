@@ -1,0 +1,29 @@
+// how near the walls his middle gets: SM64 keeps 50 units, so nearer than 35 is inside of one (with walls.timeline)
+{
+    extern bool tArrow(const void*, const float*, const float*, const void*, const void*) asm("_ZN15alCollisionUtil16checkStrikeArrowEPKN2al13IUseCollisionERKN4sead7Vector3IfEES8_PKNS0_24CollisionPartsFilterBaseEPKNS0_18TriangleFilterBaseE");
+    extern u32 tArrowNum(const void*) asm("_ZN15alCollisionUtil21getStrikeArrowInfoNumEPKN2al13IUseCollisionE");
+    extern void* tArrowHit(const void*, u32) asm("_ZN15alCollisionUtil18getStrikeArrowInfoEPKN2al13IUseCollisionEj");
+    extern const float* tNormal(void*) asm("_ZN2al8Triangle20calcAndGetFaceNormalEv");
+    static int tNear50, tInside, tAll;
+    if (tStage >= 200 && tStage < 3720) {
+        const void* coll = static_cast<u8*>(sP1.actor) + 56;
+        const float* at = smoGetTrans(sP1.actor);
+        static const float cStarts[3][3] = { { 4083, 110, 4330 }, { 3475, 150, 5300 }, { 4100, 60, 5300 } };   // Peach's castle grounds
+        if (tStage % 160 == 40) tPlace(0, cStarts[tStage / 160 % 3], 0, 0, 0);
+        float nearest = 1000, wall[3] = {}, hitY = 0;
+        for (int k = 0; k < 16; k++) {
+            float a = k * 0.3927f, start[3] = { at[0], at[1] + 80, at[2] }, dir[3] = { sinf(a) * 100, 0, cosf(a) * 100 };
+            tArrow(coll, start, dir, nullptr, nullptr);
+            for (u32 i = 0, n = tArrowNum(coll); i < n; i++) {
+                void* hit = tArrowHit(coll, i);
+                const float* nn = tNormal(hit);
+                const float* hp = reinterpret_cast<const float*>(static_cast<u8*>(hit) + 0x74);
+                float d = sqrtf((at[0] - hp[0]) * (at[0] - hp[0]) + (at[2] - hp[2]) * (at[2] - hp[2]));
+                if (nn[1] < 0.3f && nn[1] > -0.7f && d < nearest) { nearest = d; memcpy(wall, nn, 12); hitY = hp[1]; }
+            }
+        }
+        tAll++; tNear50 += nearest < 60; tInside += nearest < 35;
+        if (nearest < 35 && tInside % 8 == 1) log("2p: TEST inside: %.0f from a wall (%.2f %.2f %.2f) at %.0f %.0f %.0f\n", nearest, wall[0], wall[1], wall[2], at[0], at[1], at[2]);
+        if (tStage % 300 == 0) log("2p: TEST walls: %d frames, %d at a wall, %d inside one (%.0f)\n", tAll, tNear50, tInside, nearest);
+    }
+}

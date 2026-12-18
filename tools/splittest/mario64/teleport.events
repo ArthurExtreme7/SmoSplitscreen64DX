@@ -1,0 +1,10 @@
+// R brings each player to the other one (not while he has captured a frog); jumps and a long fall for their voices
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "CapWorldHomeStage", -1);
+if (tStageNo == 2) {
+    if (tStage == 200) if (const float* at = tFind(tEnemies, tEnemyNum, 1)) { PlayerContext context(1); tPlace(1, at, 0, 20, -600); }
+    if (tStage == 500) if (const float* at = tFind(tEnemies, tEnemyNum, 0)) { PlayerContext context(0); tPlace(0, at, 0, 20, -600); }
+    if (tStage >= 250 && tStage <= 720 && tStage % 10 == 0) {
+        const float *a = smoGetTrans(sP1.actor), *b = smoGetTrans(sP2.actor), x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2];
+        log("2p: TEST f%d apart %.0f\n", tStage, sqrtf(x * x + y * y + z * z));
+    }
+}

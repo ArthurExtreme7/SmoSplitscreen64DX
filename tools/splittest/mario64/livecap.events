@@ -1,0 +1,14 @@
+// player 2 captures a frog while player 1 walks, player 1 captures one while player 2 hops about; then both leave and capture at once
+static float tLast[2][3], tWay[2];
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "CapWorldHomeStage", -1);
+if (tStageNo == 2) {
+    const int at0[2][6] = { { 500, 560, 620, 680, 740, 1100 }, { 200, 300, 400, 1100, 1100, 1100 } };
+    for (int i = 0; i < 2; i++) for (int k = 0; k < 6; k++) if (tStage == at0[i][k] && !isCapturing(playerOf(i))) {
+        PlayerContext context(i);
+        if (const float* at = tFind(tEnemies, tEnemyNum, i)) tPlace(i, at, 0, 20, -300);
+    }
+    if (tStage >= 200) for (int i = 0; i < 2; i++) { const float* t = smoGetTrans(playerOf(i)); tWay[i] += fabsf(t[0] - tLast[i][0]) + fabsf(t[2] - tLast[i][2]); memcpy(tLast[i], t, 12); }
+    if (tStage >= 200 && tStage % 15 == 0) { if (tStage == 210) for (int k = 0; k < tEnemyNum; k++) if (const float* e = tFind(tEnemies, tEnemyNum, k)) log("2p: TEST enemy %d at %.0f %.0f %.0f\n", k, e[0], e[1], e[2]);
+        log("2p: TEST f%d captured %d %d, live %d %d, starting %d %d, demo %d split %d; moved %.0f %.0f\n", tStage, isCapturing(sP1.actor), isCapturing(sP2.actor),
+        !!sLiveHacks[0], !!sLiveHacks[1], isHackDemo(sP1.actor), isHackDemo(sP2.actor), isDemo(), sSplit, tWay[0], tWay[1]); tWay[0] = tWay[1] = 0; }
+}

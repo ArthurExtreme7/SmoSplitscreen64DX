@@ -1,0 +1,59 @@
+// whoever teleports to the other one in a capture gets one too (spawn.cpp): SPAWN_FIRST to SPAWN_LAST, SPAWN_PLAYER teleports (2: by turns),
+// SPAWN_UP: the other one is held that far up in the air. SPAWN_STAGE; SPAWN_AT x, y, z: where. SPAWN_ROUNDS: the list again, to use them again
+#ifndef SPAWN_FIRST
+#define SPAWN_FIRST 0
+#endif
+#ifndef SPAWN_LAST
+#define SPAWN_LAST (spawn::cNum - 1)
+#endif
+#ifndef SPAWN_PLAYER
+#define SPAWN_PLAYER 1
+#endif
+#ifndef SPAWN_UP
+#define SPAWN_UP 0
+#endif
+#ifndef SPAWN_ROUNDS
+#define SPAWN_ROUNDS 1
+#endif
+#ifdef SPAWN_STAGE
+#define SPAWN_IN 2
+if (tStageNo == 1 && tStage == 150) tGoTo("start", SPAWN_STAGE, -1);
+#else
+#define SPAWN_IN 1
+#endif
+static int tKind = SPAWN_FIRST, tStep, tWait, tWho, tRound; static float tHome[3];
+if (tStageNo == SPAWN_IN && tStage == 200) {
+    memcpy(tHome, smoGetTrans(sP1.actor), 12);
+#ifdef SPAWN_AT
+    const float at[3] = { SPAWN_AT }; memcpy(tHome, at, 12);
+#endif
+}
+if (tStageNo == SPAWN_IN && tStage > 200 && tKind <= SPAWN_LAST) {
+    tWait++;
+    tWho = SPAWN_PLAYER == 2 ? tKind & 1 : SPAWN_PLAYER;
+    const int other = 1 - tWho;
+    void *his = spawn::hackedActor(other), *mine = spawn::hackedActor(tWho);
+    if (his && SPAWN_UP && (tStep == 2 || tStep == 3)) { float up[3] = { tHome[0], tHome[1] + SPAWN_UP, tHome[2] }; smoSetTrans(his, up); smoSetVelocityZero(his); }
+    if (tStep == 0 && tWait > 60) {
+        for (int i = 0; i < 2; i++) { PlayerContext context(i); tPlace(i, tHome, i == tWho ? -400 : 0, 50, 0); }
+        tStep = 1; tWait = 0;
+    } else if (tStep == 1 && tWait == 20) {
+        log("2p: TEST f%d START %s\n", tStage, spawn::cNames[tKind]); spawn::start(other, tKind);
+    } else if (tStep == 1 && (his || tWait > (tKind ? 800 : 4000))) {
+        log("2p: TEST f%d %s the first %s after %d\n", tStage, his ? "HAS" : "FAILED", spawn::cNames[tKind], tWait - 20);
+        tStep = his ? 2 : 6; tWait = 0;
+    } else if (tStep == 2 && tWait == 60) {
+        sTeleportWait[tWho] = 120; tStep = 3; tWait = 0;
+    } else if (tStep == 3 && (mine || tWait > 800)) {
+        const char *a = capturedName(other), *b = capturedName(tWho);
+        log("2p: TEST f%d %s %s after %d: player %d %s, player %d %s\n", tStage, mine ? "BOTH" : "FAILED", spawn::cNames[tKind], tWait, other + 1, a ? a : "-", tWho + 1, b ? b : "-");
+        tStep = 4; tWait = 0;
+    } else if (tStep == 4 && tWait == 180) {
+        for (int i = 0; i < 2; i++) if (void* it = spawn::hackedActor(i)) { const float* t = smoGetTrans(it); log("2p: TEST f%d player %d still in at %.0f %.0f %.0f\n", tStage, i + 1, t[0], t[1], t[2]); } else log("2p: TEST f%d player %d LOST %s\n", tStage, i + 1, spawn::cNames[tKind]);
+        for (int i = 0; i < 2; i++) if (spawn::hackedActor(i)) { PlayerContext context(i); smoCancelHack(field<void*>(playerOf(i), off::cHackKeeper)); }
+        tStep = 5; tWait = 0;
+    } else if (tStep == 5 && ((!his && !mine) || tWait > 200)) {
+        if (his || mine) log("2p: TEST f%d STUCK IN %s\n", tStage, spawn::cNames[tKind]);
+        tStep = 6; tWait = 0;
+    } else if (tStep == 6 && tWait > 40) { tKind++; tStep = 0; tWait = 0; if (tKind > SPAWN_LAST && ++tRound < SPAWN_ROUNDS) { tKind = SPAWN_FIRST; tHome[0] += 250; } if (tKind > SPAWN_LAST) log("2p: TEST ALL DONE\n"); }
+}

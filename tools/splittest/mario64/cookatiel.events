@@ -1,0 +1,30 @@
+// the Cookatiel's fight starts with one player (COOK_WHO) in there; COOK_END: frames until it is over
+#ifndef COOK_WHO
+#define COOK_WHO 0
+#endif
+#ifndef COOK_END
+#define COOK_END 900
+#endif
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "LavaWorldHomeStage", 2);
+static float tHome[3]; static int tFight, tSince;
+if (tStageNo == 2) {
+    const int other = 1 - COOK_WHO; void* his = spawn::hackedActor(COOK_WHO);
+    if (tStage == 200) { memcpy(tHome, smoGetTrans(sP1.actor), 12); log("2p: TEST home %.0f %.0f %.0f boss %p\n", tHome[0], tHome[1], tHome[2], tBoss); }
+    if (tStage > 260 && !tFight && tBoss) {
+        const float at[3] = { -11300, 17150, 7900 };
+        if (!his) { PlayerContext context(other); mario64::warped(other); smoSetTrans(playerOf(other), at); smoSetVelocityZero(playerOf(other)); }
+        if (tStage == 262) spawn::start(COOK_WHO, spawn::kindOf("Bubble"));
+        if (his) {
+            { PlayerContext context(other); tPlace(other, tHome, 0, 50, 0); }
+            smoSetTrans(his, at); smoSetVelocityZero(his); smoResetPosition(his);
+            tFight = 1; tSince = 0; log("2p: TEST f%d player %d is there\n", tStage, COOK_WHO + 1);
+        }
+    }
+    if (tFight) {
+        tSince++;
+        if (tFight == 1 && tSince == 200 && !tStarted) { log("2p: TEST start()\n"); tBossStart(tBoss); }
+        if (tFight == 1 && spawn::hackedActor(other)) { tFight = 2; tSince = 0; log("2p: TEST BOTH IN\n"); }
+        if (tFight == 2 && tSince == COOK_END) { field<void*>(tBoss, 0x1a8) = smoGetHitSensor(his ? his : spawn::hackedActor(other), "Attack"); if (his) memcpy(&field<float>(his, 0x318), &field<float>(tBoss, 0x1b0), 12); smoSetNerve(tBoss, nerve(0x1c5abc0)); log("2p: TEST end it\n"); }
+        if (tSince % 60 == 0) for (int i = 0; i < 2; i++) { const float* t = smoGetTrans(playerOf(i)); log("2p: TEST f%d player %d in %s at %.0f %.0f %.0f%s%s\n", tStage, i + 1, capturedName(i) ? capturedName(i) : "-", t[0], t[1], t[2], smoIsActiveDemo(sP1.actor) ? " demo" : "", sBubbles[i].on ? " lost" : ""); }
+    }
+}

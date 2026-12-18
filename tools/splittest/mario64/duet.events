@@ -1,0 +1,20 @@
+// a multi moon's pose in a cutscene with the player, then a flight to the next kingdom
+#ifndef DUET_ANIM
+#define DUET_ANIM "DemoGetShineGrandStart"
+#endif
+#ifndef DUET_FLY
+#define DUET_FLY 800
+#endif
+#ifndef DUET_STAGE
+#define DUET_STAGE "SandWorldHomeStage"
+#endif
+if (tStageNo == 1) {
+    static bool tOk;
+    if (tStage == 200) { PlayerContext context(1); const float* t = smoGetTrans(sP2.actor); tPlace(1, t, 900, 50, 0); }
+    if (tStage == 258) { PlayerContext context(0); float t[3]; const float q[4] = { 0, 1, 0, 0 }; memcpy(t, smoGetTrans(sP1.actor), 12); mario64::warped(0); smoWarpPlayer(sP1.actor, t, q); }
+    if (tStage == 260) { PlayerContext context(0); tOk = tStartDemo(sP1.actor, false); tPlayerAction(sP1.actor, DUET_ANIM); log("2p: TEST demo %d\n", tOk); }
+    if (tStage == 660 && tOk) tEndDemo(sP1.actor);
+    if (tStage == DUET_FLY) { void* a = nullptr; smoMakeGameDataAccessor(&a, static_cast<u8*>(sP1.actor) + off::cSceneObjHolder); log("2p: TEST flies\n"); tFly(a, DUET_STAGE); field<u8>(a, 0x49) = 1; }
+}
+if (tStage % 30 == 0 && sP2.actor) log("2p: TEST s%d f%d demo %d duet %d %s hidden %d %d at %.0f %.0f %.0f / %.0f %.0f %.0f\n", tStageNo, tStage, smoIsActiveDemo(sP1.actor), duet::isOn(duet::Players), sP2InPlay ? "in" : "out",
+    smoIsHideModel(bodyOf(sP1.actor)), smoIsHideModel(bodyOf(sP2.actor)), smoGetTrans(sP1.actor)[0], smoGetTrans(sP1.actor)[1], smoGetTrans(sP1.actor)[2], smoGetTrans(sP2.actor)[0], smoGetTrans(sP2.actor)[1], smoGetTrans(sP2.actor)[2]);

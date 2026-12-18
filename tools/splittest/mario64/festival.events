@@ -1,0 +1,46 @@
+// the festival's roof: player RISER comes out there, which takes most of the city away; the other one is 2D in the wall below (LOW2D) or on the street. Then the moon
+#ifndef RISER
+#define RISER 1
+#endif
+#ifndef LOW2D
+#define LOW2D 1
+#endif
+#ifndef BUB
+#define BUB 1
+#endif
+if (tStageNo == 1 && tStage == 100) gSettings.bubble = BUB;
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "CityWorldHomeStage", 3);
+#ifdef NOFETCH
+if (tStageNo == 2 && tStage == 200) sCeremony = nullptr;      // as if nobody came along: player 1 dies down there
+#define MOON 570
+#else
+#define MOON 900
+#endif
+if (tStageNo == 2) {
+    const int low = 1 - RISER;
+    static int lastState = -1; static bool isTaken;
+    auto is2D = [](int i) { return smoIs2D(static_cast<u8*>(playerOf(i)) + off::cDimension); };
+    auto state = [&](int i) { return is2D(i) | smoIsPlayerDead(playerOf(i)) << 1 | sBubbles[i].on << 2 | (sLeave[i] > 0) << 3; };
+    const int st = state(0) | state(1) << 4 | isDemo() << 8 | sP2InPlay << 9;
+    if (st != lastState || tStage % 60 == 0) { const float *a = smoGetTrans(playerOf(0)), *b = smoGetTrans(playerOf(1));
+        log("2p: TEST f%d 1: %.0f %.0f %.0f state %x, 2: %.0f %.0f %.0f state %x (2D 1, dead 2, bubble 4, leaving 8) demo %d in %d\n", tStage, a[0], a[1], a[2], state(0), b[0], b[1], b[2], state(1), isDemo(), sP2InPlay); }
+    lastState = st;
+    if (tStage == 260) {
+        PlayerContext c(low);
+        const float wall[3] = { -2000, 10700, -8300 };
+        if (LOW2D) { tPlace(low, wall, 0, 0, 0); const float g[3] = { 0, -1, 0 }; smoSetGravity(playerOf(low), g); smoAllow2D(field<void*>(playerOf(low), off::cDimensionKeeper)); smoSetNerve(playerOf(low), nerve(off::cNrvFall)); }
+    }
+#ifdef PIPE                                                     // through the pipe itself
+    if (tStage == 400) {
+        PlayerContext c(RISER);
+        const float under[3] = { -1900, 13780, -8300 }, g[3] = { 0, -1, 0 };
+        tPlace(RISER, under, 0, 0, 0); smoSetGravity(playerOf(RISER), g); smoAllow2D(field<void*>(playerOf(RISER), off::cDimensionKeeper)); smoSetNerve(playerOf(RISER), nerve(off::cNrvFall));
+    }
+    if (tStage > 400 && tStage < 520 && tStage % 10 == 0) { const float* a = smoGetTrans(playerOf(RISER)); log("2p: TEST pipe f%d: %.0f %.0f %.0f bound %d\n", tStage, a[0], a[1], a[2], !!field<void*>(field<void*>(playerOf(RISER), off::cBindKeeper), off::cBindSensor)); }
+#else
+    if (tStage == 400) { PlayerContext c(RISER); const float roof[3] = { -1050, 14900, -8400 }; tPlace(RISER, roof, 0, 0, 0); }
+#endif
+    if (tStage == MOON) for (int i = 0; i < tShineNum; i++) { const float* s = smoGetTrans(tShines[i]);
+        if (fabsf(s[0] - 150) < 100 && fabsf(s[2] + 9950) < 100 && s[1] > 14000) { (*reinterpret_cast<void (***)(void*)>(tShines[i]))[0x18 / 8](tShines[i]); log("2p: TEST the moon is %d, dead %d\n", i, tIsDead(tShines[i])); tShines[0] = tShines[i]; isTaken = true; } }
+    if (tStage == MOON + (MOON > 800 ? 100 : 15) && isTaken) { PlayerContext c(RISER); tPlace(RISER, smoGetTrans(tShines[0]), 0, -20, 0); }
+}

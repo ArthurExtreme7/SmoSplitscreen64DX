@@ -1,0 +1,23 @@
+// Mario 64 (player 1) runs into the sideways pipes of several stages: straight, from the side, with a jump
+struct TPipe { int stage; float x, y, z, ux, uz; };
+static const TPipe cPipes[] = { { 2, -6829, -500, -450, 0, 1 }, { 2, 2090, 1500, -4150, -1, 0 }, { 2, 1150, 336, -4450, 0, 1 }, { 3, -1050, 900, 2100, 0, 1 }, { 3, -2150, 6800, -1100, -1, 0 }, { 3, 1050, 2600, -2100, 0, -1 }, { 4, 3350, 4620, -1400, -1, 0 }, { 5, 2351, 3500, -1892, 0.71, -0.71 }, { 6, 10000, 100, -31800, 0, -1 } };
+static const char* const cStages[] = { "Lift2DExStage", "DotTowerExStage", "Cube2DExStage", "WaterfallWorldHomeStage", "Theater2DExStage", "CapWorldHomeStage" };
+if (tStageNo == 1 && tStage == 100) { gSettings.character[0] = P1; gSettings.character[1] = P2; }
+if (tStageNo == 1 && tStage == 150) tGoTo("start", cStages[0], -1);
+#define T2D(i) smoIs2D(static_cast<u8*>(playerOf(i)) + off::cDimension)
+static int tPipe, tTry, tFrames; static bool tDone;
+if (tStageNo == 1) tPipe = 0;
+if (tStageNo >= 2 && tStage > 150 && unsigned(tPipe) < sizeof(cPipes) / sizeof(cPipes[0]) && cPipes[tPipe].stage == tStageNo) {
+    const TPipe& p = cPipes[tPipe]; PlayerContext c(0); const float* t = smoGetTrans(sP1.actor);
+    bool bound = field<void*>(field<void*>(sP1.actor, off::cBindKeeper), off::cBindSensor);
+    if (tFrames == 0) { float s = tTry == 1 ? 250 : 0; const float at[3] = { p.x + p.ux * 420 + p.uz * s, p.y - 60, p.z + p.uz * 420 - p.ux * s }; smoSetVelocityZero(sP1.actor); tPlace(0, at, 0, 0, 0); tSteer[0][0] = 0; tDone = false; }
+    tFrames++;
+    if (tFrames == 50) { tSteer[0][0] = 1; tSteer[0][1] = p.x; tSteer[0][2] = p.z; }
+    if (tFrames > 50 && bound && !tDone) { tDone = true; tSteer[0][0] = 0; log("2p: TEST pipe %d try %d IN after %d at %.0f %.0f %.0f\n", tPipe, tTry, tFrames, t[0], t[1], t[2]); }
+    if (!tDone && tFrames >= 45 && tFrames % 15 == 0) log("2p: TEST pipe %d try %d f%d at %.0f %.0f %.0f from it, 2D %d\n", tPipe, tTry, tFrames, t[0] - p.x, t[1] - p.y, t[2] - p.z, T2D(0));
+    if (tFrames >= 130 && (!tDone || (!bound && tFrames > 200))) {
+        if (!tDone) log("2p: TEST pipe %d try %d FAILED\n", tPipe, tTry);
+        tSteer[0][0] = 0; tFrames = 0;
+        if (++tTry == 2) { tTry = 0; tPipe++; if (unsigned(tPipe) < sizeof(cPipes) / sizeof(cPipes[0]) && cPipes[tPipe].stage != tStageNo) tGoTo("start", cStages[tStageNo - 1], -1); }
+    }
+}

@@ -1,0 +1,19 @@
+// shop signs (New York), the sea (Lake, Seaside): each player at another place around them, by turns
+if (tStageNo == 1 && tStage == 100) tGoTo("", "CityWorldHomeStage", 2);
+static const float cSpots[4][2] = { { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 } };
+if (tStageNo == 2 && tStage >= 200 && tStage % 150 == 50) {
+    int n = tStage / 150;
+    const float shop[3] = { -3300, 450, 4900 };
+    for (int i = 0; i < 2; i++) { const float* at = cSpots[(n + i * 2) % 4]; PlayerContext context(i); tPlace(i, shop, at[0] * 900, 100, at[1] * 900); }
+}
+if (tStageNo >= 2 && tStage % 50 == 0)
+    for (const WorldIcon& i : sWorldIcons) if (i.layout) log("2p: TEST f%d icon %p: P1 %d at %.0f %.0f (%.2f), P2 %d at %.0f %.0f (%.2f)\n", tStage, i.layout, i.isShown[0], i.pos[0][0], i.pos[0][1], i.fades[0], i.isShown[1], i.pos[1][0], i.pos[1][1], i.fades[1]);
+if (tStageNo == 2 && tStage == 1700) tGoTo("", "LakeWorldHomeStage", 2);
+if (tStageNo == 3 && tStage % 150 == 100) {
+    const float shore[3] = { 700, 900, 6000 };
+    int n = tStage / 150;
+    for (int i = 0; i < 2; i++) { const float* at = cSpots[(n + i * 2) % 4]; PlayerContext context(i); tPlace(i, shore, at[0] * 500, 0, at[1] * 300); }
+}
+if (tStageNo == 3 && tStage == 600) tGoTo("", "SeaWorldHomeStage", 2);
+if (tStageNo == 4 && tStage == 150) { const float at[3] = { -15000, 650, -4100 }; tPlace(0, at, 0, 0, 0); tPlace(1, at, 300, 0, 0); }
+if (tStageNo == 2 && tStage == 900) gSettings.camera = cCameraHorizontal; if (tStageNo == 2 && tStage == 1690) gSettings.camera = 0;

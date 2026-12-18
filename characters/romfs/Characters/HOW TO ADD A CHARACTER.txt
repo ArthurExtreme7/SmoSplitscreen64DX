@@ -1,0 +1,132 @@
+HOW TO ADD CHARACTERS, COSTUMES AND VOICES
+==========================================
+
+It is all dragging files into folders. You don't need to build, rename or edit anything.
+
+   1. Find the Characters folder
+   2. Make a new character
+   3. Give a character another costume
+   4. Give a character a voice
+   5. Change names and order (optional)
+   6. If something is wrong
+
+
+1. FIND THE CHARACTERS FOLDER
+-----------------------------
+It is the folder that this file is in. Every folder next to this file is a character.
+
+   Switch:    sd:/atmosphere/contents/0100000000010000/romfs/Characters
+   Ryujinx:   right-click the game > Open Mods Directory > the folder of this mod > romfs > Characters
+
+Close the game before you change something here. It only looks when it starts.
+
+
+2. MAKE A NEW CHARACTER
+-----------------------
+You need a costume or character mod for Super Mario Odyssey: one with files like MarioCook.szs in it. Which of Mario's costumes
+it replaces does not matter. Mario keeps his own.
+
+   Step 1.  Make a folder here. Its name is the character's name:          Characters/Shrek
+   Step 2.  Drag the mod's files into it:                                  Characters/Shrek/MarioCook.szs
+                                                                           Characters/Shrek/MarioCookHead.szs
+                                                                           ... and all the others
+   Step 3.  Start the game, press D-pad Up, choose "Characters", and pick your character.
+
+You can also drag in the mod's whole romfs folder, as it came out of the .zip. (Unpack the .zip first.)
+Take ALL of the mod's .szs files, also those with other names than the costume. They are its face, eyes, hands...
+
+To remove a character, delete the folder.
+
+
+3. GIVE A CHARACTER ANOTHER COSTUME
+-----------------------------------
+This works for every character here, also those that came with the mod.
+
+   Step 1.  Open the character's folder, for example Characters/Luigi.
+   Step 2.  Make a folder in it. Its name is the costume's name:           Characters/Luigi/Chef Luigi
+   Step 3.  Drag the costume's files into it:                              Characters/Luigi/Chef Luigi/MarioCook.szs ...
+   Step 4.  In the game, play as Luigi and go to the wardrobe in a Crazy Cap store. The costume is there, for free.
+
+In a hurry? Drag the files straight into Characters/Luigi. That works too; the costume then has the name that the game gives it.
+Only use a folder for each costume if two of them have files with the same names, or one replaces the other.
+
+Leave the folders that are already there ("3D World", "Odyssey") as they are.
+More costumes for Mario himself: the same, in Characters/Mario.
+
+
+4. GIVE A CHARACTER A VOICE
+---------------------------
+   Step 1.  Get your sounds as .wav files. (.mp3 and .ogg don't work. The free program Audacity turns them into .wav:
+            File > Export.)
+   Step 2.  Name each one after the moment when it should play:
+
+            jump.wav      jumps, rolls                     hurt.wav      takes damage, bumps into things
+            throw.wav     throws something                 die.wav       the last hit, falls into the deep
+            grab.wav      picks something up               tired.wav     out of breath
+            kick.wav      kicks off a wall                 sleep.wav     asleep
+            moon.wav      gets a Power Moon                cold.wav      shivers
+            happy.wav     all of the left side, where there is no sound of its own
+
+   Step 3.  Drag them into the character's folder. A folder in it keeps them tidy:     Characters/Shrek/voice/jump.wav
+
+The quickest voice has only two files: happy.wav and hurt.wav.
+
+Several sounds for one moment: put a number behind the word, and they take turns. "jump 1.wav", "jump 2.wav", "jump 3.wav"...
+Without a die.wav, hurt.wav is played. Where a character has no sound, he is silent.
+How loud they are does not matter: the mod makes them as loud as Mario.
+Up to 10 seconds for each sound, and about 25 seconds for all of a character's together.
+
+Do you have a mod that replaces Mario's voice? Drag its SeResourceStd2nd.aras into the character's folder instead. You can have
+both: your .wav files come first. (Luigi's voice here is such a file. To change only how he jumps, add a jump.wav.)
+
+
+AN EXAMPLE WITH EVERYTHING
+--------------------------
+   Characters/
+      Shrek/
+         Swamp clothes/     MarioCook.szs, MarioCookHead.szs, MarioCookFace.szs ...
+         Wedding suit/      MarioTuxedo.szs, MarioTuxedoHead.szs ...
+         voice/             happy 1.wav, happy 2.wav, hurt.wav, moon.wav
+         character.ini      (only if you want, see below)
+
+
+5. CHANGE NAMES AND ORDER (OPTIONAL)
+------------------------------------
+Make a text file with the name character.ini in the character's folder. (In Windows, turn on View > File name extensions, or it
+becomes character.ini.txt.) Write only the lines that you need:
+
+   Name = Shrek the Ogre                 another name than the folder's
+   Order = 6                             the place in the list: smaller is further up. The first one is who player 2 is when
+                                         the mod starts for the first time
+   Outfit Cook = Chef Shrek              the name of the costume made from MarioCook.szs (for Mario.szs: Outfit Default = ...)
+   Outfit Swamp clothes/Cook = Swamp     the same, if more than one of the character's folders has a MarioCook.szs
+   Voice = Mario                         sounds like Mario where there is no sound, instead of being silent
+   Cap eyes = Yes                        Cappy opens his eyes on the character's cap
+
+The costumes are in the order of the "Outfit" lines, then come the rest. The first one is what the character wears at the beginning.
+
+For a download with several characters in it: put it in a folder Characters/_Packs, and take from it what belongs to each character.
+   Pack = SomePack: Cook, Pirate         these costumes of Characters/_Packs/SomePack
+   Pack = SomePack                       all of them
+
+
+6. IF SOMETHING IS WRONG
+------------------------
+The screen stays black when a new character appears (Ryujinx)
+   Wait, up to a minute. It prepares the new models, and only does that once.
+
+The character is not in the list
+   Is there a file like MarioCook.szs in the folder? One with only MarioCookHead.szs is a hat, not a character.
+   Is the mod still a .zip, .rar or .7z? Unpack it first.
+   Did you restart the game?
+
+The game crashes when the character appears
+   Files of the mod are missing (take all of its .szs files), or it was made for another version of the game. This is for 1.0.0.
+
+The costume has Mario's face or hands
+   The mod's face, eye or hand files are missing in the folder.
+
+A sound does not play
+   Its name must begin with one of the words above, and it must be a real .wav: renaming an .mp3 does not make it one.
+
+Only these files are used: Mario*.szs, PlayerAnimation*.szs, SeResourceStd2nd.aras and *.wav. Others can stay, they do nothing.

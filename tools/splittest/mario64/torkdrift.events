@@ -1,0 +1,24 @@
+// Torkdrift's fight: both players walk around the arena, player 1 near the wall, then player 2
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "ForestWorldBossStage", 2);
+if (tStageNo == 2) {
+    static int tFight;
+    bool isDemo = smoIsActiveDemo(sP1.actor);
+    if (tForest && !tFight && tStage == 400 && !isDemo) { log("2p: TEST starts it\n"); smoSetNerve(tForest, nerve(0x1c54030)); }
+    if (tForest && !tFight && (smoIsNerve(tForest, nerve(0x1c54018)) || tStage > 2400)) { tFight = tStage; log("2p: TEST f%d fight\n", tStage); }
+    if (tFight && !isDemo) {
+        const int t = tStage - tFight;
+        for (int i = 0; i < (TWO ? 2 : 1); i++) {
+            float r = (t < 1200) == (i == 0) ? 1900 : 900, a = t * 0.006f + i * 2.0f, at[3] = { sinf(a) * r, 60, -3000 + cosf(a) * r };
+            smoSetTrans(playerOf(i), at); smoSetVelocityZero(playerOf(i));
+            field<s32>(field<void*>(playerOf(i), off::cDamageKeeper), off::cDamageInvalidCount) = 60; field<bool>(field<void*>(playerOf(i), off::cDamageKeeper), off::cDamageInvalid) = true;
+        }
+    }
+    if (tStage % 60 == 0 && sCameras) for (int v = 0; v < (TWO ? 2 : 1); v++) {
+        void* updater = field<void**>(sCameras, off::cCameraUpdaters)[v]; void** ticket = field<void**>(updater, 0xa0);
+        u8* poser = ticket ? static_cast<u8*>(*ticket) : nullptr; const float* m = static_cast<const float*>(smoGetViewMtxPtr(&sInfos[0], v)); const float* p = smoGetTrans(playerOf(v));
+        if (!poser) continue;
+        float c[3]; for (int i = 0; i < 3; i++) c[i] = -(m[i] * m[3] + m[4 + i] * m[7] + m[8 + i] * m[11]);
+        log("2p: TEST f%d view %d ticket %p pri %d %s vt %lx nerve %lx angle %.0f to %.0f margin %.0f dist %.0f follow %.0f | player %.0f %.0f %.0f camera %.0f %.0f %.0f%s\n", tStage, v, ticket, field<s32>(ticket, 0x10), bossCamera(ticket) ? "BOSS" : (sBossCameras[0].twin == ticket || sBossCameras[1].twin == ticket) ? "TWIN" : "other",
+            (unsigned long)(field<ptr>(poser, 0) - hk::ro::getMainModule()->range().start()), 0ul, field<float>(poser, 0x198), field<float>(poser, 0x19c), field<float>(poser, 0x1a8), field<float>(poser, 0x190), field<float>(poser, 0x194), p[0], p[1], p[2], c[0], c[1], c[2], isDemo ? " demo" : "");
+    }
+}

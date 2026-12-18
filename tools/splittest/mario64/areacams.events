@@ -1,0 +1,14 @@
+// player 2's camera areas: the arena after the fight, then New Donk City and the Cascade Kingdom
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "ForestWorldBossStage", 3);
+if (tStageNo == 2 && tStage > 300 && tStage < 1000) for (int i = 0; i < 2; i++) {
+    float a = tStage * 0.01f + i * 2.0f, at[3] = { sinf(a) * (i ? 1200 : 1900), 60, -3000 + cosf(a) * (i ? 1200 : 1900) };
+    smoSetTrans(playerOf(i), at); smoSetVelocityZero(playerOf(i));
+}
+if (tStageNo == 2 && tStage == 1010) tGoTo("start", "CityWorldHomeStage", 4);
+if (tStageNo == 3 && tStage == 700) tGoTo("start", "WaterfallWorldHomeStage", 2);
+if (tStage % 60 == 0 && sCameras && tStageNo > 1) for (int v = 0; v < 2; v++) {
+    void** ticket = field<void**>(field<void**>(sCameras, off::cCameraUpdaters)[v], 0xa0); void* tickets = field<void*>(sCameras, off::cCameraTickets);
+    const float* c = smoGetViewCameraPos(&sInfos[0], v); const float* p = smoGetTrans(playerOf(v)); int hidden = 0;
+    for (auto& m : sSplitModels) hidden += isFresh(m) && m.isHidden[v];
+    log("2p: TEST f%d view %d pri %d player %.0f %.0f %.0f camera %.0f %.0f %.0f hidden %d tickets %d of %d\n", tStage, v, ticket ? field<s32>(ticket, 0x10) : -1, p[0], p[1], p[2], c[0], c[1], c[2], hidden, field<s32>(tickets, 8), field<s32>(tickets, 12));
+}

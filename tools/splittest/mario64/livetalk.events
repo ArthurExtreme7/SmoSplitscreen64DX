@@ -1,0 +1,15 @@
+// New Donk City: player 2 talks while player 1 walks, then the other way round, then a choice or another page for each
+if (tStageNo == 1 && tStage == 100) tGoTo("", "CityWorldHomeStage", 2);
+static const float cMan[3] = { 3550, 0, 6750 }, cFar[3] = { 1050, 0, 1400 };
+    static const float cAround[4][2] = { { -230, 0 }, { 0, 230 }, { -1000, 620 }, { -1000, 280 } };
+static float tLast[2][3]; static float tWay[2];
+for (int who = 0; who < 2; who++) if (tStageNo == 2 && tStage >= 200 + 800 * who && tStage < 600 + 800 * who && tStage % 100 == 0 && !sIsLiveTalk && !isDemo()) {   // who: 0 = player 2 first
+    { PlayerContext context(who); tPlace(who, cFar, 300, 50, 300); }
+    PlayerContext context(1 - who); const float* at = cAround[(tStage - 200 - 800 * who) / 100]; tPlace(1 - who, cMan, at[0], 50, at[1]);
+}
+if (tStageNo == 2 && tStage > 240) {
+    for (int i = 0; i < 2; i++) { const float* t = smoGetTrans(playerOf(i)); tWay[i] += fabsf(t[0] - tLast[i][0]) + fabsf(t[2] - tLast[i][2]); memcpy(tLast[i], t, 12); }
+    if (tStage % 30 == 0) { log("2p: TEST f%d live %d talker %d demo %d split %d; moved %.0f %.0f; puppet %d %d\n", tStage, sIsLiveTalk, sTalker + 1, isDemo(), sSplit, tWay[0], tWay[1],
+        smoIsNerve(sP1.actor, nerve(off::cNrvDemo)), smoIsNerve(sP2.actor, nerve(off::cNrvDemo))); tWay[0] = tWay[1] = 0; }
+}
+if (tStageNo == 2 && sIsLiveTalk && tStage % 30 == 0) log("2p: TEST talker %d: turns %p %p; flow actor %p talk actor %p\n", sTalker + 1, sTopSubTargets[0], sTopSubTargets[1], sFlowActor, sTalkActor);

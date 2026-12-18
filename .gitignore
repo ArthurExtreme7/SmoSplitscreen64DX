@@ -1,0 +1,19 @@
+build/
+.cache/
+compile_commands.json
+lib/std
+.direnv/
+.envrc.private
+
+# never commit the game's own files or the ROM
+characters/voices_from.txt
+costumes stuff/
+backups/
+tools/splittest/shots/
+*.rar
+*.z64
+*.nsp
+__pycache__/
+libsm64/switch/obj/
+libsm64/switch/libsm64.a
+/romfs/

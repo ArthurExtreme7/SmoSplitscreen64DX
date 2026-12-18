@@ -1,0 +1,18 @@
+// each player in turn stands right in front of the other one's camera
+if (tStage > 260 && tStage < 1000 && sCameras && isNearCameras()) {
+    static float base[3]; if (tStage == 261) memcpy(base, smoGetTrans(sP1.actor), 12);
+    int who = tStage < 600 ? 0 : 1, part = (tStage - 260) % 340;
+    if (part < 20) { float a[3] = { base[0] + (who ? 600 : 0), base[1], base[2] }, b[3] = { base[0] + (who ? 0 : 600), base[1], base[2] }; smoSetTrans(sP1.actor, a); smoSetTrans(sP2.actor, b); }
+    if (part > 120 && part < 300) {
+        const float* c = smoGetViewCameraPos(&sInfos[0], 1 - who); const float* back = c - 4; float at[3];
+        for (int i = 0; i < 3; i++) at[i] = c[i] - back[i] * 120; at[1] -= 80;
+        smoSetTrans(playerOf(who), at); smoSetVelocityZero(playerOf(who));
+    }
+    for (int v = 0; v < 2; v++) {
+        const void* ctrl = modelCtrlOf(bodyOf(playerOf(v))); float d[2];
+        for (int c = 0; c < 2; c++) { const float* a = smoGetViewCameraPos(&sInfos[0], c); const float* b = smoGetTrans(playerOf(v)); float x = a[0]-b[0], y = a[1]-b[1]-80, z = a[2]-b[2]; d[c] = sqrtf(x*x+y*y+z*z); }
+        float alpha = field<float>(const_cast<void*>(ctrl), off::cModelAlpha); static float last[2] = { 1, 1 };
+        if (alpha != last[v] || tStage % 30 == 0) log("2p: TEST f%d player %d alpha %.2f own camera %.0f other camera %.0f left out of view %d %d\n", tStage, v + 1, alpha, d[v], d[1 - v], isHiddenIn(ctrl, 0), isHiddenIn(ctrl, 1));
+        last[v] = alpha;
+    }
+}

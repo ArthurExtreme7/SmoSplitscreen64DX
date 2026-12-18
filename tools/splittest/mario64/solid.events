@@ -1,0 +1,13 @@
+// player 1 walks into player 2 and the other way round; then player 1 carries player 2 through turns and triple jumps
+if (tStageNo == 1 && tStage == 100) { gSettings.character[0] = P1; gSettings.character[1] = P2; }
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "CapWorldHomeStage", -1);
+if (tStageNo == 2) {
+    static float tSpot[3];
+    if (tStage == 190) memcpy(tSpot, smoGetTrans(sP1.actor), 12);
+    if (tStage == 200 || tStage == 400) { for (int i = 0; i < 2; i++) { PlayerContext context(i); tPlace(i, tSpot, i ? 400 : 0, 30, 0); } }
+    if (tStage == 620) { float f[3]; frontOf(sP1.actor, f); const float* at = smoGetTrans(sP1.actor); PlayerContext context(1); tPlace(1, at, f[0] * 90, 5, f[2] * 90); }
+    if (tStage >= 200 && tStage < 620 && tStage % 10 == 0) { const float *a = smoGetTrans(sP1.actor), *b = smoGetTrans(sP2.actor);
+        log("2p: TEST f%d distance %.0f, up %.0f; 1 at %.0f %.0f, 2 at %.0f %.0f\n", tStage, sqrtf((a[0]-b[0])*(a[0]-b[0])+(a[2]-b[2])*(a[2]-b[2])), b[1]-a[1], a[0]-tSpot[0], a[2]-tSpot[2], b[0]-tSpot[0], b[2]-tSpot[2]); }
+    if (tStage >= 620 && tStage % 8 == 0) { float m[12] = {}, f[3]; smoCalcPlayerHoldMtx(m, smoGetHitSensor(sP1.actor, "Body")); frontOf(sP1.actor, f);
+        log("2p: TEST f%d carrier %d yaw %.2f, hold front %.2f %.2f %.2f up %.2f %.2f %.2f, anim %s\n", tStage, sCarrier + 1, yawOf(f), m[2], m[6], m[10], m[1], m[5], m[9], field<const char*>(field<void*>(sP1.actor, off::cAnimator), off::cAnimatorName)); }
+}

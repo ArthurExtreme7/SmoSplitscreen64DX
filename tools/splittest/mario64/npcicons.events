@@ -1,0 +1,12 @@
+// icons over characters: the shop of the Mushroom Kingdom (also with the horizontal split), then people in New Donk City
+if (tStageNo == 1 && tStage == 100) tGoTo("", "PeachWorldShopStage", -1);
+if (tStageNo == 2 && tStage == 520) gSettings.camera = cCameraHorizontal;
+if (tStageNo == 2 && tStage == 760) { gSettings.camera = 0; tGoTo("", "CityWorldHomeStage", 2); }
+static const float cSpots[4][2] = { { 0, 1 }, { 1, 0 }, { 0, -1 }, { -1, 0 } };
+if (tStageNo == 3 && tStage >= 200 && tStage % 150 == 50) {
+    const float man[3] = { 2650, 0, 6700 };
+    for (int i = 0; i < 2; i++) { PlayerContext context(i); const float* at = cSpots[(tStage / 150 + i * 2) % 4]; tPlace(i, man, at[0] * 500, 50, at[1] * 500); }
+}
+if (tStageNo == 3 && tStage == 800) gSettings.camera = cCameraHorizontal;
+if (tStageNo >= 2 && tStage % 50 == 0)
+    for (const WorldIcon& i : sWorldIcons) if (i.layout) log("2p: TEST f%d icon %p: P1 %d at %.0f %.0f, P2 %d at %.0f %.0f\n", tStage, i.layout, i.isShown[0], i.pos[0][0], i.pos[0][1], i.isShown[1], i.pos[1][0], i.pos[1][1]);

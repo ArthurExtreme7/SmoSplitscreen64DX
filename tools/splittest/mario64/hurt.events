@@ -1,0 +1,11 @@
+extern void tDamage(void*, int) asm("_ZN18PlayerDamageKeeper6damageEi");
+static auto tHurt = [](int p) { PlayerContext context(p); tDamage(field<void*>(playerOf(p), 408), 60); log("2p: TEST hurt %d at f%d\n", p + 1, tStage); };
+if (tStageNo == 1) {
+    static float at[3];
+    if (tStage == 150) { memcpy(at, smoGetTrans(sP1.actor), 12); tPlace(1, at, 250, 20, 0); }
+    if (tStage == 250) tHurt(0);
+    if (tStage == 400) tHurt(1);
+    if (tStage == 550) tHurt(0);
+    if (tStage == 770) { const float* p = smoGetTrans(sP1.actor); float f[3]; frontOf(sP1.actor, f); tPlace(1, p, f[0] * 90, 20, f[2] * 90); }   // in front of him: a throw, then a punch
+    if (tStage >= 1100 && tStage % 130 == 0 && tStage < 1900) tHurt(1);
+}

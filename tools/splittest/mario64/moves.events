@@ -1,0 +1,3 @@
+if (tStage == 455 || tStage == 480) { void* c = field<void*>(sP1.actor, off::cHackCap); extern bool tPutOn(const void*) asm("_ZNK7HackCap7isPutOnEv"); log("2p: TEST cap %p on %d cappy %d menu %d\n", c, c ? tPutOn(c) : -1, gSettings.cappy, menu::hasPad(0)); }
+if (tStage == 1000) if (const float* at = tFind(tCoins, tCoinNum, 0)) tPlace(0, at, 0, 20, 0);
+if (tStage == 1100) if (const float* at = tFind(tShines, tShineNum, 0)) tPlace(0, at, 0, 20, 60);

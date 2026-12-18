@@ -1,0 +1,19 @@
+// the Moon's first Bowser: player 1 captures him (a long cutscene), then player 2 gets his
+if (tStageNo == 1 && tStage == 150) tMoon = true, tGoTo("start", "MoonWorldBasementStage", -1);
+if (tStageNo == 2 && tKoopaNum) {
+    auto before = [](int i, void* koopa) {
+        float f[3], away = 650 + (tStage / 120 % 3) * 200; frontOf(koopa, f);
+        PlayerContext context(i);
+        tPlace(i, smoGetTrans(koopa), f[0] * away, 30, f[2] * away);
+        setPose(playerOf(i), atan2f(-f[0], -f[2]));
+    };
+    if (tStage % 120 == 0) if (void* peach = field<void*>(tKoopas[0], 0x168)) { const float* t = smoGetTrans(peach); log("2p: TEST f%d Peach dead %d at %.0f %.0f %.0f\n", tStage, tIsDead(peach), t[0], t[1], t[2]); }
+    void* his = sStartHacks[1].actor;
+    if (tStage >= 200 && tStage < 700 && tStage % 120 == 80 && !isCapturing(sP1.actor) && !smoIsActiveDemo(sP1.actor)) before(0, tKoopas[0]);
+
+    static int last[2], lastDemo; static bool lastDead;
+    if (int now = smoIsActiveDemo(sP1.actor); now != lastDemo) { lastDemo = now; log("2p: TEST f%d cutscene %d\n", tStage, now); }
+    for (int i = 0; i < 2; i++) if (int now = isCapturing(playerOf(i)) * 2 + smoIsPlayerDead(playerOf(i)); now != last[i]) { last[i] = now; log("2p: TEST f%d player %d captures %d dead %d\n", tStage, i + 1, now >> 1, now & 1); }
+    if (his && tIsDead(his) != lastDead) { lastDead = !lastDead; log("2p: TEST f%d his Bowser gone %d\n", tStage, lastDead); }
+    if (tStage % 60 == 0) for (int i = 0; i < tKoopaNum && i < 2; i++) { const float* t = smoGetTrans(tKoopas[i]); const float* p = smoGetTrans(playerOf(i)); log("2p: TEST f%d Bowser %d dead %d nerve %x at %.0f %.0f %.0f, player at %.0f %.0f %.0f\n", tStage, i + 1, tIsDead(tKoopas[i]), tNerveOf(tKoopas[i]), t[0], t[1], t[2], p[0], p[1], p[2]); }
+}

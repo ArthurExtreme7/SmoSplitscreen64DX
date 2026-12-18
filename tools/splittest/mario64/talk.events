@@ -1,0 +1,10 @@
+if (tStageNo == 1 && tStage == 100) tGoTo("", "PeachWorldShopStage", -1);
+if (tStageNo == 2 && tStage == 700) tGoTo("", "PeachWorldHomeStage", -1);
+if ((tStageNo == 2 || tStageNo == 3) && tStage == 200) {
+    void* to = tStageNo == 2 ? tCloset : nullptr;
+    for (int i = 0; i < tTalkerNum && !to; i++) if (!tIsDead(tTalkers[i])) to = tTalkers[i];
+    log("2p: TEST to %s %p, %d talkers\n", tStageNo == 2 ? "closet" : "talker", to, tTalkerNum);
+    if (to) { float f[3]; frontOf(to, f); tPlace(0, smoGetTrans(to), f[0] * 110, 5, f[2] * 110); }
+}
+if (tStageNo >= 2 && tStage % 20 == 0 && tStage >= 200 && tStage < 700)
+    log("2p: TEST f%d out %d talk ground %d y %.0f wardrobe %d\n", tStage, mario64::isOut(0), smoIsPlayerEnableTalkGround(sP1.actor), smoGetTrans(sP1.actor)[1], wardrobe::isOpen());

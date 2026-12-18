@@ -1,0 +1,15 @@
+// Darker Side, which starts in Bowser: both move, punch and jump; player 2 leaves his, captures it again with his cap, dies in it
+// and comes back
+if (tStageNo == 1 && tStage == 150) tGoTo("start", "Special2WorldKoopaStage", -1);
+if (tStageNo == 2 && tKoopaNum) {
+    void* his = sStartHacks[1].actor;
+    auto drown = [](int i) { void* koopa = field<void*>(field<void*>(playerOf(i), off::cHackKeeper), off::cHackActor); const float* a = smoGetTrans(koopa);
+        const float down[3] = { a[0] - 6000, -300, a[2] }; smoSetTrans(koopa, down); log("2p: TEST f%d player %d's Bowser into the abyss\n", tStage, i + 1); };
+    if (tStage == 700 && isCapturing(sP2.actor)) drown(1);
+    if (tStage == 1300 && isCapturing(sP1.actor)) drown(0);
+    for (int i = 0; i < 2; i++) if ((tStage == (i ? 900 : 1500)) && sBubbles[i].on) memcpy(sBubbles[i].trans, smoGetTrans(playerOf(1 - i)), 12);
+    static int last[2]; static bool lastDead;
+    for (int i = 0; i < 2; i++) if (int now = isCapturing(playerOf(i)) * 2 + smoIsPlayerDead(playerOf(i)); now != last[i]) { last[i] = now; log("2p: TEST f%d player %d captures %d dead %d\n", tStage, i + 1, now >> 1, now & 1); }
+    if (his && tIsDead(his) != lastDead) { lastDead = !lastDead; log("2p: TEST f%d his Bowser gone %d\n", tStage, lastDead); }
+    if (tStage % 60 == 0) for (int i = 0; i < tKoopaNum; i++) { const float* t = smoGetTrans(tKoopas[i]); const float* p = smoGetTrans(playerOf(i)); log("2p: TEST f%d Bowser %d dead %d nerve %x at %.0f %.0f %.0f, player at %.0f %.0f %.0f\n", tStage, i + 1, tIsDead(tKoopas[i]), tNerveOf(tKoopas[i]), t[0], t[1], t[2], p[0], p[1], p[2]); }
+}
