@@ -235,6 +235,18 @@ namespace {
         }
         return false;
     }
+    // "MarioCookCap": whether the set has MarioCook or MarioCookHead
+    bool hasCostumeOf(const Set& set, const char* name) {
+        char body[64], head[64];
+        for (size n = strlen(name); n >= 5; n--) {
+            snprintf(body, sizeof(body), "%.*s", int(n), name);
+            if (n > 5 && !isInGame(body, "2D") && !isInGame(body, "Cap"))
+                continue;
+            snprintf(head, sizeof(head), "%sHead", body);
+            return findFile(set, body) || findFile(set, head);
+        }
+        return false;
+    }
     // a part of a costume that he does not take from this pack
     bool isOthers(const Set& set, const char* name) {
         if (!set.filter)
@@ -251,7 +263,9 @@ namespace {
     const File* findFile(int set, const char* name, int* where = nullptr) {
         const File* file = findFile(sSets[set], name);
         int at = set;
-        for (int i = 0; !file && character_patch::isCostume(name) && i < sSetNum; i++)     // expressions only fit the faces they come with
+        // Two folders may have the same costume. What one of them does not bring is the game's then: the other one's cap has other textures
+        const bool isShared = !file && character_patch::isCostume(name) && !(isInGame(name) && hasCostumeOf(sSets[set], name));
+        for (int i = 0; !file && isShared && i < sSetNum; i++)     // expressions only fit the faces they come with
             if (i != set && sSets[i].character == sSets[set].character)
                 if ((file = findFile(sSets[i], name))) {
                     // "MarioFace" belongs to the one without a name: what a second costume does not bring is the game's
